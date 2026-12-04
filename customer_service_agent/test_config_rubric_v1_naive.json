@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-4-hydrogen",
+        "num_samples": 1
+      },
+      "rubrics": [
+        {
+          "rubric_id": "naive_polite_response",
+          "rubric_content": {
+            "text_property": "ユーザーの問い合わせに対して、丁寧で親切な日本語で回答できていること。"
+          }
+        }
+      ]
+    }
+  },
+  "parallelism": 4
+}

@@ -1,0 +1,30 @@
+[project]
+name = "devfest-gdgoc-kit-hands-on"
+version = "0.1.0"
+description = "DevFest 2026 @金沢工業大学 ハンズオン「ADK Evalで学ぶ、AIエージェントの評価と改善」"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-adk[eval]>=2.15.1",
+    "python-dotenv>=1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+# サプライチェーン保護: 公開から7日以内の新規パッケージを自動でインストール・ロック対象外にする
+# (uv >= 0.9.17 / 0.10.x / 0.11.x で利用可能)
+[tool.uv]
+exclude-newer = "7 days"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "eval: Gemini Platform への実リクエストを伴う ADK Eval 統合テスト",
+]

@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# ADK runtime & eval outputs
+.adk/
+*.evalset_result.json
+.adk_eval_history/
+
+# OS
+.DS_Store

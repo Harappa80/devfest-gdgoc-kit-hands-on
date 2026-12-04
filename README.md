@@ -829,33 +829,6 @@ uv run pytest tests/test_agent_eval.py -v -s
 - `pytest -m "not eval" -v`: `@pytest.mark.eval` が付いていないオフライン単体テスト（`tests/test_tools.py`）だけを抽出し、LLM を使わずにローカルで高速実行します（`-v`＝各テスト名を詳細表示）。**期待結果: `16 passed`**。
 - `pytest tests/test_agent_eval.py -v -s`: ADK の `AgentEvaluator` を呼び出す自動評価テストを実行します（`-s`＝標準出力のキャプチャを無効化し、評価の進行状況や詳細スコアをリアルタイム表示）。**期待結果: v2 改善版で `1 passed`**（※ v1 のままだと意図通り `FAILED` になり、CI ゲートが品質劣化をブロックする様子を確認できます！また LLM の揺らぎで稀に境界スコアになる場合は、次の **5-2** の `num_runs` / `num_samples` で安定性を測ります）。
 
-<details>
-<summary>GitHub Actions CI/CD ワークフロー例（Secrets / 本番は Workload Identity Federation 推奨）</summary>
-
-```yaml
-name: ADK Agent Evaluation
-on:
-  pull_request:
-    branches: [main]
-
-jobs:
-  eval:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --group dev
-      - run: uv run pytest tests/test_tools.py tests/test_agent_eval.py -v
-        env:
-          GOOGLE_GENAI_USE_ENTERPRISE: "TRUE"
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          GEMINI_PLATFORM_PROJECT_ID: ${{ secrets.GEMINI_PLATFORM_PROJECT_ID }}
-```
-
-※ 本番環境では `google-github-actions/auth@v2`（Workload Identity Federation）によるキーレス IAM 認証への移行が推奨されます。
-
-</details>
-
 ### 5-2. 非決定性を数値化する `multi_run_config`（`pass@k` と `pass^k`）
 
 - **これからやること**: [`customer_service_agent/eval_config_multi_run.json`](./customer_service_agent/eval_config_multi_run.json) を使い、同じ評価ケースを 3 回連続実行して **`pass@3`（3 回中 1 回でも成功する能力）** と **`pass^3`（3 回連続すべて成功する本番信頼性）** を自動計測します。

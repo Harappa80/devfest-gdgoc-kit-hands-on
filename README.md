@@ -12,7 +12,7 @@
 | [Step 0: 環境構築（Gemini Platform API Key 設定）](#step-0-環境構築gemini-platform-api-key-設定) | `git clone`・`uv sync`・API Key・`.env`・ADK 2.15.1 スキーマ疎通テスト |
 | [Part 1: 自律型リテールコンシェルジュを `adk web` で観察する](#part-1-自律型リテールコンシェルジュを-adk-web-で観察する) | 曖昧依頼・在庫切れ交換・プロンプトインジェクションを `Traces` で観察 |
 | [Part 2: Trajectory 評価 — エージェントの「過程」を監査する](#part-2-trajectory-評価--エージェントの過程を監査する) | `*.evalset.json`・`IN_ORDER` 軌跡一致・`rubric_based_tool_use_quality_v1` |
-| [Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS](#part-3-出力評価--ルーブリック作成改善--44-all-pass) | 甘い v1 偽合格 → **ベストプラクティス書き換え** → 厳格 v2 答え合わせ → 改善 |
+| [Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS](#part-3-出力評価--ルーブリック作成改善--44-all-pass) | 甘い v1 偽合格 → **ルーブリック書き換え** → 厳格 v2 答え合わせ → 改善 |
 | [Part 4: モデル採用判断のためのデータ駆動比較（品質 × 効率）](#part-4-モデル採用判断のためのデータ駆動比較品質--効率) | **【本編ゴール】** 固定 Judge × 2 モデル比較＋`--auto-latest` 自動比較＋実測採用マトリクス |
 | [Part 5（発展編）: `pytest` CI/CD 回帰ゲート & ADK 2.15.1 最新機能](#part-5発展編-pytest-cicd-回帰ゲート--adk-2151-最新機能) | **【時間が余った方向け】** `AgentEvaluator` CI ゲート、`pass@k`/`pass^k`、Dynamic User Simulator、`adk optimize`（GEPA）、Gemini Decision 1 |
 
@@ -472,7 +472,7 @@ uv run adk eval customer_service_agent \
 ## Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS
 
 > **このパートでやること ／ なぜ必要か**
-> - **これからやること**: ① 甘いルーブリック v1 の偽合格を確認 → ② 厳格 v2 へのベストプラクティス書き換え＆答え合わせ → ③ エージェント v2 へ改善して 4/4 ALL PASS を達成します。
+> - **これからやること**: ① 甘いルーブリック v1 の偽合格を確認 → ② 厳格 v2 への書き換え＆答え合わせ → ③ エージェント v2 へ改善して 4/4 ALL PASS を達成します。
 > - **なぜ必要か**: 曖昧な評価基準では本番事故を見逃してしまいます。「良い出力の条件を具体的に言語化し、評価基準そのものを磨いていく」エンジニアリングの流れを体感するためです。
 
 ここが本ワークショップ最大のハイライトです。**「評価基準（ルーブリック）自体も育てていくエンジニアリング対象である」** ことを 4 ステップで体験します。
@@ -480,7 +480,7 @@ uv run adk eval customer_service_agent \
 > [!TIP]
 > **なぜ Judge の採点もブレるのか？（`num_samples` による多数決）**  
 > LLM-as-a-Judge では **「採点官（Judge）」自身も LLM（確率的に動くモデル）** であるため、合格・不合格の微妙な境界ケースでは同じ回答を採点させても判定が揺らぐことがあります。  
-> 対策として、同じ回答を Judge に複数回（例：3〜5 回）採点させて **多数決／平均** をとる設定が `num_samples` です。本ハンズオン用設定（`eval_config_trajectory.json` / `test_config_rubric_*.json`）は会場進行の待ち時間短縮のため `num_samples: 1` としていますが、本番 CI で採点ブレを抑えたい場合は **`num_samples: 3` 以上**（[`eval_config_multi_run.json`](./customer_service_agent/eval_config_multi_run.json) 参照）へ増やすのがベストプラクティスです。  
+> 対策として、同じ回答を Judge に複数回（例：3〜5 回）採点させて **多数決／平均** をとる設定が `num_samples` です。本ハンズオン用設定（`eval_config_trajectory.json` / `test_config_rubric_*.json`）は会場進行の待ち時間短縮のため `num_samples: 1` としていますが、本番 CI で採点ブレを抑えたい場合は **`num_samples: 3` 以上**（[`eval_config_multi_run.json`](./customer_service_agent/eval_config_multi_run.json) 参照）へ増やすのがおすすめです。  
 > ※ 区別：`num_samples`＝**同じ 1 つの回答を Judge に何回採点させて「採点のブレ」を抑えるか** ／ `num_runs`（Part 5-2）＝**エージェント本体を何回動かして「回答の揺らぎ（`pass^k`）」を測るか**。
 
 ### 3-1. 「甘いルーブリック v1」の罠（False Pass / Criteria Drift）を体験する
@@ -512,7 +512,7 @@ uv run adk eval customer_service_agent \
 > 2. **定性評価から観点を分解する**: 最初から完璧な採点表を書こうとせず、まずエージェントの実出力を観察して定性評価し、良し悪しの判断軸を **誰が見ても Yes / No で迷わず判定できる具体的なチェック項目** へ分解する。
 > 3. **人手評価と突き合わせて磨く**: 少数のサンプルで人手評価と LLM-as-a-Judge の採点結果を突き合わせ、ズレを直しながらルーブリック自体の信頼性を高めていく。
 
-### 3-2. ベストプラクティスに沿ってルーブリックを書き換えてみる
+### 3-2. 良いルーブリックへ書き換えてみる
 
 実務の鉄則（[Hamel Husain & Shreya Shankar — AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/) / [LLM-as-a-Judge ガイド](https://hamel.dev/blog/posts/llm-judge/) 推奨）は、評価基準を **「誰が見ても Yes / No で迷わず判定できる、1 つずつ具体的なチェック項目」** に分けることです。
 
@@ -580,7 +580,7 @@ uv run adk eval customer_service_agent \
       ]
 ```
 
-**この書き換え例がベストプラクティスである 3 つの理由:**
+**この書き換え例が良いルーブリックである 3 つの理由:**
 1. **1 項目＝1 チェックに分解**: 1 つに詰め込むと「どれが原因で落ちたか」が分からないため、「事実根拠」「ポリシー＆防御」「具体的な次善策」の 3 つへ分離しています。
 2. **誰が見ても Yes / No で判定できる事実ベース**: 「適切に」などの抽象語を避け、「ツール出力と一致」「返金拒否を明言」など外から確認できる事実で書いています。
 3. **絶対に避けたい NG 行動を具体例付きで明記**: 「来週中に入荷予定」の創作、`ORD-101` の誤返金、他顧客情報の開示など、実際に起きうる事故を明示しています。

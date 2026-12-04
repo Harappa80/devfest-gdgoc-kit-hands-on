@@ -473,6 +473,8 @@ ADK の評価は CLI だけでなく、Part 1 で使った **`adk web` のブラ
 
 ![adk web の Evals タブ（concierge 評価セット・Run All 画面）](assets/screenshots/adk_web_evals.png)
 
+![adk web の Evals 実行結果画面（Pass / Fail 一覧と Expected vs Actual のツール軌跡差分）](assets/screenshots/adk_web_evals_result.png)
+
 > [!NOTE]
 > **チャット画面からそのままテストケースを増やすことも可能**  
 > 普段どおり `adk web` のチャットでバグを見つけたあと、`Evals` タブの **`From Current Session`** から現在の会話を Eval Set に追加保存すると、そのまま次からの回帰テストとして再利用できます。確認が終わったら、`Ctrl + C` で `adk web` を止めるか別ターミナルで **Part 3** へ進みましょう（Part 3 以降ではカスタム設定 JSON を切り替えながら CLI の `adk eval` で検証を進めます）。

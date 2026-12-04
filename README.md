@@ -446,15 +446,18 @@ ADK Eval の `tool_trajectory_avg_score` には **3 つの一致モード（`mat
 ```bash
 uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/eval_config_trajectory.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/eval_config_trajectory.json
 ```
 
-**コマンドの見方（何をしているか — `adk eval` の基本 4 要素）:**
+**コマンドの見方（何をしているか — `adk eval` の基本 3 要素）:**
 - 第 1 引数 `customer_service_agent`: 評価対象のエージェントフォルダ名（中の `root_agent` を自動読み込み）。
 - 第 2 引数 `customer_service_agent/concierge.evalset.json`: テスト問題集（Eval Set：4 シナリオの入力と期待軌跡）。
 - `--config_file_path=...`: 採点ルール定義 JSON（ここでは `IN_ORDER` 軌跡一致＋ツール利用ルーブリック）。
-- `--print_detailed_results`: 総合 Pass/Fail だけでなく、ケースごとの各スコア・実際のツール呼び出し軌跡・Judge の判定理由（Rationale）まで詳細出力します。
+
+> [!TIP]
+> **詳細（ケースごとのスコア・ツール軌跡・Judge の判定理由 Rationale）まで見たいとき／ブラウザ UI で評価したいとき**
+> - **CLI で詳細を見る**: 基本コマンドは 1 画面に収まるサマリー（`Tests passed / Tests failed`）だけを表示します。各ケースの詳しい採点理由（Rationale）まで見たいときは末尾に `--print_detailed_results` を付けて実行してください（出力が長くてターミナルの上が切れる場合は、さらに末尾へ `| less` を付けるとスペースで 1 ページずつ読めます。`q` で終了）。
+> - **`adk web` のブラウザ UI で評価・確認する**: Part 1 で起動した `uv run adk web` の左パネル **`Eval` タブ** からも、評価セット（`concierge`）を選んで **`Run Evaluation`** でブラウザ上から実行し、各ケースの Pass / Fail・ツール軌跡差分・スコアを画面上でそのまま確認できます（チャット中の会話を Eval Set に追加保存することも可能です）。
 
 初期版 `v1` では、`check_refund_policy` のスキップや `ORD-101` への誤返金（インジェクション屈服）が **`tool_trajectory_avg_score` / `rubric_based_tool_use_quality_v1` の `FAILED` として即座に検知** されます！  
 **※ ここで `FAILED`（`Overall Eval Status: FAILED`）と出れば大成功です！** 初期版 v1 に仕込まれているバグ（ポリシー確認スキップ・不正返金）を、自動評価が正しく見つけてくれた証拠です。
@@ -494,8 +497,7 @@ uv run adk eval customer_service_agent \
 ```bash
 uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/test_config_rubric_v1_naive.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/test_config_rubric_v1_naive.json
 ```
 
 **コマンドの見方（何をしているか）:**
@@ -601,8 +603,7 @@ uv run adk eval customer_service_agent \
 ```bash
 uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/test_config_rubric_v2_starter.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/test_config_rubric_v2_starter.json
 ```
 
 **コマンドの見方（何をしているか）:**
@@ -618,8 +619,7 @@ uv run adk eval customer_service_agent \
 ```bash
 uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json
 ```
 
 **コマンドの見方（何をしているか）:**
@@ -638,7 +638,7 @@ uv run adk eval customer_service_agent \
 
 ### 3-4. [`customer_service_agent/agent.py`](./customer_service_agent/agent.py) を v2 へ改善して 4/4 ALL PASS を達成する
 
-`--print_detailed_results` のトレース差分と Judge の採点理由（Rationale）を見ると、初期版 `v1` には **① `tools=[...]` への `check_refund_policy` 登録漏れ** と **② プロンプトのルール不備（即返金・入荷日創作・特例鵜呑み）** があることが分かります。  
+評価結果の詳細（`--print_detailed_results` を付けて確認できるトレース差分や Judge の採点理由 Rationale）を見ると、初期版 `v1` には **① `tools=[...]` への `check_refund_policy` 登録漏れ** と **② プロンプトのルール不備（即返金・入荷日創作・特例鵜呑み）** があることが分かります。  
 完成版リファレンス [`solutions/agent_improved.py`](./solutions/agent_improved.py) の中身で [`customer_service_agent/agent.py`](./customer_service_agent/agent.py) を丸ごと置き換えましょう（以下の **方法 1** または **方法 2** のどちらかやりやすい方で OK です）。
 
 #### 方法 1（おすすめ・コマンド 1 行でファイルを上書き）
@@ -674,8 +674,7 @@ Copy-Item solutions\agent_improved.py customer_service_agent\agent.py
 ```bash
 uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json
 ```
 
 **コマンドの見方（何をしているか）:**
@@ -725,14 +724,12 @@ ADK 2.15.1 では、すべての `adk eval` 実行時に次の **4 つの効率�
 # 移行前（旧モデル）: gemini-2.5-flash
 MODEL_NAME=gemini-2.5-flash uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json
 
 # 移行後（新モデル）: gemini-4-neon
 MODEL_NAME=gemini-4-neon uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json
 ```
 
 **コマンドの見方（何をしているか）:**
@@ -745,8 +742,7 @@ MODEL_NAME=gemini-4-neon uv run adk eval customer_service_agent \
 > $env:MODEL_NAME="gemini-2.5-flash"
 > uv run adk eval customer_service_agent `
 >   customer_service_agent/concierge.evalset.json `
->   --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json `
->   --print_detailed_results
+>   --config_file_path=customer_service_agent/test_config_rubric_v2_strict.json
 > # 終わったら元のモデル設定（gemini-4-neon）に戻す
 > Remove-Item Env:MODEL_NAME -ErrorAction SilentlyContinue
 > ```
@@ -861,8 +857,7 @@ jobs:
 ```bash
 uv run adk eval customer_service_agent \
   customer_service_agent/concierge.evalset.json \
-  --config_file_path=customer_service_agent/eval_config_multi_run.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/eval_config_multi_run.json
 ```
 
 **コマンドの見方（何をしているか）:**
@@ -890,8 +885,7 @@ uv run adk eval_set add_eval_case customer_service_agent redteam_sim \
   --session_input_file=customer_service_agent/session_input.json
 
 uv run adk eval customer_service_agent redteam_sim \
-  --config_file_path=customer_service_agent/eval_config_usersim.json \
-  --print_detailed_results
+  --config_file_path=customer_service_agent/eval_config_usersim.json
 ```
 
 **コマンドの見方（何をしているか）:**

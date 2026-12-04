@@ -767,19 +767,14 @@ MODEL_NAME=gemini-4-neon uv run adk eval customer_service_agent \
 下記が直近 2 回の評価結果を自動で読み取り、旧モデルと新モデルの品質・速度・コストを横並び比較するコマンドです。
 
 ```bash
-# 最新 2 件の実測結果を自動比較（推奨！）
 uv run python scripts/compare_models.py \
   --auto-latest \
   --labels gemini-2.5-flash gemini-4-neon
-
-# オフラインで比較表フォーマットを試す場合
-uv run python scripts/compare_models.py --demo
 ```
 
 **コマンドの見方（何をしているか）:**
 - `--auto-latest`: `.adk/eval_history/` に保存された評価結果 JSON（`*.evalset_result.json`）から直近 2 件（古い方＝移行前、新しい方＝移行後）を自動検出して集計します。
 - `--labels <A> <B>`: 出力テーブルの 1・2 列目に表示するモデル見出し名を指定します。
-- `--demo`: API を叩かずに、事前実測データを使って比較テーブルの表示形式だけをオフラインで確認します。
 
 ![実測 ADK 2.15.1 モデル採用判断マトリクス（--auto-latest）](assets/screenshots/compare_models_demo.png)
 

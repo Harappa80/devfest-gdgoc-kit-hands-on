@@ -39,7 +39,7 @@ ANCHOR_TO_PAGE = {
     "#part-3-出力評価--ルーブリック作成改善--44-all-pass": "part3.md",
     "#part-4-モデル移行のためのデータ駆動比較旧モデル--新モデル": "part4.md",
     "#part-4-モデル採用判断のためのデータ駆動比較品質--効率": "part4.md",
-    "#part-5発展編-pytest-cicd-回帰ゲート--adk-2151-最新機能": "part5.md",
+    "#part-5発展編-adk-2151-最新機能チャレンジ": "part5.md",
 }
 
 MKDOCS_YML = f"""site_name: "DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン"
@@ -253,7 +253,7 @@ def _split_readme(raw: str) -> dict[str, str]:
         elif title.startswith("Part 4"):
             pages["part4.md"] = "# Part 4: モデル移行比較\n\n" + re.sub(r"^## .*?\n+", "", content, count=1)
         elif title.startswith("Part 5"):
-            pages["part5.md"] = "# Part 5（発展編）: CI/CD 回帰ゲート & ADK 最新機能\n\n" + re.sub(r"^## .*?\n+", "", content, count=1)
+            pages["part5.md"] = "# Part 5（発展編）: ADK 2.15.1 最新機能チャレンジ\n\n" + re.sub(r"^## .*?\n+", "", content, count=1)
         elif title.startswith("参考リンク"):
             pages["part5.md"] = pages.get("part5.md", "") + "\n\n---\n\n" + content
     pages["index.md"] = "\n\n---\n\n".join(home_parts)

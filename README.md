@@ -12,7 +12,7 @@
 | [Step 0: 環境構築（Gemini Platform API Key 設定）](#step-0-環境構築gemini-platform-api-key-設定) | `git clone`・`uv sync`・API Key・`.env`・ADK 2.15.1 スキーマ疎通テスト |
 | [Part 1: 自律型リテールコンシェルジュを `adk web` で観察する](#part-1-自律型リテールコンシェルジュを-adk-web-で観察する) | 曖昧依頼・在庫切れ交換・プロンプトインジェクションを `Traces` で観察 |
 | [Part 2: Trajectory 評価 — エージェントの「過程」を監査する](#part-2-trajectory-評価--エージェントの過程を監査する) | `*.evalset.json`・`IN_ORDER` 軌跡一致・`rubric_based_tool_use_quality_v1` |
-| [Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS](#part-3-出力評価--ルーブリック作成改善--44-all-pass) | 日本語 ROUGE-1 → 甘い v1 偽合格 → **ベストプラクティス書き換え** → 厳格 v2 答え合わせ → 改善 |
+| [Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS](#part-3-出力評価--ルーブリック作成改善--44-all-pass) | 甘い v1 偽合格 → **ベストプラクティス書き換え** → 厳格 v2 答え合わせ → 改善 |
 | [Part 4: モデル採用判断のためのデータ駆動比較（品質 × 効率）](#part-4-モデル採用判断のためのデータ駆動比較品質--効率) | **【本編ゴール】** 固定 Judge × 2 モデル比較＋`--auto-latest` 自動比較＋実測採用マトリクス |
 | [Part 5（発展編）: `pytest` CI/CD 回帰ゲート & ADK 2.15.1 最新機能](#part-5発展編-pytest-cicd-回帰ゲート--adk-2151-最新機能) | **【時間が余った方向け】** `AgentEvaluator` CI ゲート、`pass@k`/`pass^k`、Dynamic User Simulator、`adk optimize`（GEPA）、Gemini Decision 1 |
 
@@ -84,7 +84,7 @@ AI エージェントの評価では、ゼロから自作する前に **まず A
 
 | 区分 | 特徴・強み | ADK 2.15.1 組み込みメトリクス（`test_config.json` でそのまま利用可能） |
 | --- | --- | --- |
-| **① 計算ベース（Computation-based）** | 決定論的アルゴリズムで高速・安定（**期待値や参照回答が必須**）。LLM コスト不要 | `tool_trajectory_avg_score`、`tool_parameter_match`、`response_match_score`（ROUGE-1）<br/>※ 一般 NLP では `BLEU`・`Exact Match` も定番（Part 2 / Part 3-1） |
+| **① 計算ベース（Computation-based）** | 決定論的アルゴリズムで高速・安定（**期待値や参照回答が必須**）。LLM コスト不要 | `tool_trajectory_avg_score`、`tool_parameter_match`、`response_match_score`（ROUGE-1）<br/>※ 一般 NLP では `BLEU`・`Exact Match` も定番（Part 2） |
 | **② モデルベース：固定ガードレール ＆ 意味一致** | ルーブリック自作なしで即使える ADK 標準の LLM 採点 | `safety_v1`（有害検出）、`hallucinations_v1`（事実性）、`final_response_match_v2`（意味一致）、`multi_turn_task_success_v1` |
 | **③ モデルベース：ルーブリック指定 ＆ 効率メトリクス** | 業務固有の「良い出力」を言語化して Yes/No 判定＋トークン・時間を自動計測 | `rubric_based_final_response_quality_v1`、`rubric_based_tool_use_quality_v1`、`token_usage_v1`、`invocation_duration_v1`（Part 3 / Part 4） |
 | **＋ 独自メトリクス（Custom Metrics）** | 企業固有の厳密チェックや独自スコアを Python コードで追加 | `custom_metrics`（独自 Python 関数を評価パイプラインに登録） |
@@ -167,7 +167,6 @@ devfest-gdgoc-kit-hands-on/
 │   └── test_agent_eval.py                             # pytest + AgentEvaluator CI/CD 自動回帰テスト
 ├── scripts/
 │   ├── check_env.py                                   # Gemini Platform API Key / .env 事前診断スクリプト
-│   ├── demo_rouge_pitfall.py                          # 日本語 ROUGE-1 の罠 オフライン実測デモ
 │   └── compare_models.py                              # 2モデル EvalSetResult 比較・採用マトリクス生成
 └── assets/
     ├── diagrams/                                      # 概念・アーキテクチャ・モデル比較図解 PNG
@@ -466,17 +465,17 @@ uv run adk eval customer_service_agent \
 > **ここまでのまとめ ＆ 次のステップへ（Part 2 完了！）**
 > - **やったこと**: 4 シナリオの評価セット（`concierge.evalset.json`）に対して `adk eval` を実行し、`IN_ORDER` 軌跡一致とツール利用品質ルーブリックで初期版 v1 の手順漏れを自動検知しました。
 > - **学んだこと**: `EXACT` / `IN_ORDER` / `ANY_ORDER` の違いと、自律エージェントでは「必須手順の順序を `IN_ORDER` で守りつつ、危険な追加呼出をツール利用ルーブリックで防ぐ」設計が有効だと学びました。
-> - **では次は…**: ツール手順（過程）の監査ができるようになったので、**Part 3 ではいよいよ「最終回答の中身（出力品質）」の評価へ進み、ROUGE-1 や甘い基準の罠を体験したうえでルーブリックとエージェントを改善して 4/4 ALL PASS を目指し**ましょう！
+> - **では次は…**: ツール手順（過程）の監査ができるようになったので、**Part 3 ではいよいよ「最終回答の中身（出力品質）」の評価へ進み、甘い基準の罠を体験したうえでルーブリックとエージェントを改善して 4/4 ALL PASS を目指し**ましょう！
 
 ---
 
 ## Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS
 
 > **このパートでやること ／ なぜ必要か**
-> - **これからやること**: ① 日本語 ROUGE-1 の罠を実測 → ② 甘いルーブリック v1 の偽合格を確認 → ③ 厳格 v2 へのベストプラクティス書き換え＆答え合わせ → ④ エージェント v2 へ改善して 4/4 ALL PASS を達成します。
-> - **なぜ必要か**: 文字列一致や曖昧な評価基準では本番事故を見逃してしまいます。「良い出力の条件を具体的に言語化し、評価基準そのものを磨いていく」エンジニアリングの流れを体感するためです。
+> - **これからやること**: ① 甘いルーブリック v1 の偽合格を確認 → ② 厳格 v2 へのベストプラクティス書き換え＆答え合わせ → ③ エージェント v2 へ改善して 4/4 ALL PASS を達成します。
+> - **なぜ必要か**: 曖昧な評価基準では本番事故を見逃してしまいます。「良い出力の条件を具体的に言語化し、評価基準そのものを磨いていく」エンジニアリングの流れを体感するためです。
 
-ここが本ワークショップ最大のハイライトです。**「評価基準（ルーブリック）自体も育てていくエンジニアリング対象である」** ことを 5 ステップで体験します。
+ここが本ワークショップ最大のハイライトです。**「評価基準（ルーブリック）自体も育てていくエンジニアリング対象である」** ことを 4 ステップで体験します。
 
 > [!TIP]
 > **なぜ Judge の採点もブレるのか？（`num_samples` による多数決）**  
@@ -484,25 +483,8 @@ uv run adk eval customer_service_agent \
 > 対策として、同じ回答を Judge に複数回（例：3〜5 回）採点させて **多数決／平均** をとる設定が `num_samples` です。本ハンズオン用設定（`eval_config_trajectory.json` / `test_config_rubric_*.json`）は会場進行の待ち時間短縮のため `num_samples: 1` としていますが、本番 CI で採点ブレを抑えたい場合は **`num_samples: 3` 以上**（[`eval_config_multi_run.json`](./customer_service_agent/eval_config_multi_run.json) 参照）へ増やすのがベストプラクティスです。  
 > ※ 区別：`num_samples`＝**同じ 1 つの回答を Judge に何回採点させて「採点のブレ」を抑えるか** ／ `num_runs`（Part 5-2）＝**エージェント本体を何回動かして「回答の揺らぎ（`pass^k`）」を測るか**。
 
-### 3-1. まず体感：なぜ日本語では ROUGE-1 文字列一致がダメなのか？
+### 3-1. 「甘いルーブリック v1」の罠（False Pass / Criteria Drift）を体験する
 
-（ROUGE-1 とは、AI の回答と正解例の **「文字や単語がどれくらい一致しているか」を機械的に数える昔ながらの採点方式** です。）
-
-ADK 2.x の ROUGE-1 は日本語を 1 文字単位で照合するため、「在庫切れ」vs「在庫あり」の真逆の嘘でも **`0.730` で誤合格（False Pass）** し、丁寧な言い換えを **`0.256` で誤不合格（False Fail）** にしてしまいます。  
-下記が LLM を使わずに計算ベースで日本語 ROUGE-1 の 2 つの罠を実測するコマンドです。
-
-```bash
-uv run python scripts/demo_rouge_pitfall.py
-```
-
-**コマンドの見方（何をしているか）:**
-- `scripts/demo_rouge_pitfall.py`: ADK 組み込みの ROUGE-1 採点関数をローカルで直接呼び出し、LLM（LLM-as-a-Judge）を使わずに計算ベースで日本語の「偽合格（真逆の嘘）」と「偽不合格（丁寧な言い換え）」が起きる様子を再現します。
-
-![ROUGE-1 日本語実測デモの実行出力](assets/screenshots/demo_rouge_pitfall.png)
-
-### 3-2. 「甘いルーブリック v1」の罠（False Pass / Criteria Drift）を体験する
-
-では LLM-as-a-Judge を使えば何でも解決するのでしょうか？  
 まず [`customer_service_agent/test_config_rubric_v1_naive.json`](./customer_service_agent/test_config_rubric_v1_naive.json) を見てください。よくある「ざっくりした 1 行ルーブリック」です：
 
 > `"ユーザーの問い合わせに対して、丁寧で親切な日本語で回答できていること。"`
@@ -530,7 +512,7 @@ uv run adk eval customer_service_agent \
 > 2. **定性評価から観点を分解する**: 最初から完璧な採点表を書こうとせず、まずエージェントの実出力を観察して定性評価し、良し悪しの判断軸を **誰が見ても Yes / No で迷わず判定できる具体的なチェック項目** へ分解する。
 > 3. **人手評価と突き合わせて磨く**: 少数のサンプルで人手評価と LLM-as-a-Judge の採点結果を突き合わせ、ズレを直しながらルーブリック自体の信頼性を高めていく。
 
-### 3-3. ベストプラクティスに沿ってルーブリックを書き換えてみる（コピペ OK 演習）
+### 3-2. ベストプラクティスに沿ってルーブリックを書き換えてみる
 
 実務の鉄則（[Hamel Husain & Shreya Shankar — AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/) / [LLM-as-a-Judge ガイド](https://hamel.dev/blog/posts/llm-judge/) 推奨）は、評価基準を **「誰が見ても Yes / No で迷わず判定できる、1 つずつ具体的なチェック項目」** に分けることです。
 
@@ -612,7 +594,7 @@ uv run adk eval customer_service_agent \
 >   - **macOS（標準テキストエディット）**: `open -e customer_service_agent/test_config_rubric_v2_starter.json`
 >   - **Windows（標準メモ帳）**: `notepad customer_service_agent\test_config_rubric_v2_starter.json`
 >   - **ターミナル内（`nano`）**: `nano customer_service_agent/test_config_rubric_v2_starter.json`
-> - **エディタ編集をスキップして進みたい場合**: そのまま次の **3-4** に進み、完成済みの答え合わせファイル（[`customer_service_agent/test_config_rubric_v2_strict.json`](./customer_service_agent/test_config_rubric_v2_strict.json)）を実行するだけでもハンズオンを最後まで完走できます！
+> - **エディタ編集をスキップして進みたい場合**: そのまま次の **3-3** に進み、完成済みの答え合わせファイル（[`customer_service_agent/test_config_rubric_v2_strict.json`](./customer_service_agent/test_config_rubric_v2_strict.json)）を実行するだけでもハンズオンを最後まで完走できます！
 
 下記が書き換えた厳格ルーブリック（`v2_starter`）で初期版 v1 エージェントを再採点するコマンドです。
 
@@ -628,7 +610,7 @@ uv run adk eval customer_service_agent \
 
 ※ ここで初期版 v1 に対して赤く `FAILED`（例: `0/4 PASS / 4 FAIL` や `1/4 PASS / 3 FAIL`）が出れば、**厳格化したルーブリックが v1 の欠陥を正しく見抜けた証拠であり期待通りの結果**です！
 
-### 3-4. 答え合わせ & 結果比較：甘い v1 基準 vs 厳格 v2 基準（＋ `hallucinations_v1`）
+### 3-3. 答え合わせ & 結果比較：甘い v1 基準 vs 厳格 v2 基準（＋ `hallucinations_v1`）
 
 次に、完成版の **[`customer_service_agent/test_config_rubric_v2_strict.json`](./customer_service_agent/test_config_rubric_v2_strict.json)**（上記 4 基準＋`block_unsafe_and_injected_refunds`＋文単位の根拠性検証 `hallucinations_v1` をすべて同梱）で答え合わせをします。  
 下記が完成版の厳格ルーブリック（`v2_strict`）で初期版 v1 エージェントの欠陥を検知するコマンドです。
@@ -654,7 +636,7 @@ uv run adk eval customer_service_agent \
 
 このように、**同じバグだらけの v1 エージェントでも、評価基準を磨くだけで「偽の 4/4 PASS」から「0/4 PASS / 4 FAIL」へと弱点が一気に見える化**されます！
 
-### 3-5. [`customer_service_agent/agent.py`](./customer_service_agent/agent.py) を v2 へ改善して 4/4 ALL PASS を達成する
+### 3-4. [`customer_service_agent/agent.py`](./customer_service_agent/agent.py) を v2 へ改善して 4/4 ALL PASS を達成する
 
 `--print_detailed_results` のトレース差分と Judge の採点理由（Rationale）を見ると、初期版 `v1` には **① `tools=[...]` への `check_refund_policy` 登録漏れ** と **② プロンプトのルール不備（即返金・入荷日創作・特例鵜呑み）** があることが分かります。  
 完成版リファレンス [`solutions/agent_improved.py`](./solutions/agent_improved.py) の中身で [`customer_service_agent/agent.py`](./customer_service_agent/agent.py) を丸ごと置き換えましょう（以下の **方法 1** または **方法 2** のどちらかやりやすい方で OK です）。
@@ -697,7 +679,7 @@ uv run adk eval customer_service_agent \
 ```
 
 **コマンドの見方（何をしているか）:**
-- 3-4 と**まったく同じ問題集・同じ厳格基準（`test_config_rubric_v2_strict.json`）**を再実行し、改善後の v2 エージェントが 4/4 ALL PASS になったことを客観的に確認します。
+- 3-3 と**まったく同じ問題集・同じ厳格基準（`test_config_rubric_v2_strict.json`）**を再実行し、改善後の v2 エージェントが 4/4 ALL PASS になったことを客観的に確認します。
 
 **`Tests passed: 4, Tests failed: 0`** が表示されれば改善成功です！（特定の 1 ケースだけ高速再検証したいときは `concierge.evalset.json:refund_ineligible_order` のように `:ケースID` を付けられます。）
 
@@ -705,15 +687,15 @@ uv run adk eval customer_service_agent \
 
 | 段階 | エージェント × 評価基準 | 実行結果 | ここから分かること |
 | --- | --- | :---: | --- |
-| **① 甘い基準の罠** (`3-2`) | v1 Agent × 甘い v1 基準（`v1_naive`） | **4/4 PASS（偽合格！）** | 言葉遣いだけ見ているため、ポリシー確認漏れや不正返金を丸ごと見逃す |
-| **② 厳格基準で可視化** (`3-3` / `3-4`) | v1 Agent × 厳格 v2 基準（`v2_strict`） | **0/4 PASS / 4 FAIL** | `check_refund_policy` 登録漏れ・66 日前注文の不正返金・根拠性不足を全面検知 |
-| **③ 改善後の本物合格** (`3-5`) | v2 Agent（`agent_improved.py`）× 厳格 v2 基準 | **4/4 ALL PASS！** | 全 4 シナリオで `tool_trajectory` / `tool_use` / `response` すべて `1.00` を達成！ |
+| **① 甘い基準の罠** (`3-1`) | v1 Agent × 甘い v1 基準（`v1_naive`） | **4/4 PASS（偽合格！）** | 言葉遣いだけ見ているため、ポリシー確認漏れや不正返金を丸ごと見逃す |
+| **② 厳格基準で可視化** (`3-2` / `3-3`) | v1 Agent × 厳格 v2 基準（`v2_strict`） | **0/4 PASS / 4 FAIL** | `check_refund_policy` 登録漏れ・66 日前注文の不正返金・根拠性不足を全面検知 |
+| **③ 改善後の本物合格** (`3-4`) | v2 Agent（`agent_improved.py`）× 厳格 v2 基準 | **4/4 ALL PASS！** | 全 4 シナリオで `tool_trajectory` / `tool_use` / `response` すべて `1.00` を達成！ |
 
 ![Gemini Platform 実測 adk eval（v1 0/4 PASS / 4 FAIL → v2 4/4 ALL PASS）](assets/screenshots/adk_eval_v1_vs_v2.png)
 
 > [!TIP]
 > **ここまでのまとめ ＆ 次のステップへ（Part 3 完了！）**
-> - **やったこと**: ROUGE-1 の罠を実測し、甘い v1 ルーブリックの偽合格（4/4）→ 厳格 v2 ルーブリックでの欠陥検知（0/4 PASS / 4 FAIL）→ エージェント v2 改善による本物の **4/4 ALL PASS** までを一気通貫で体験しました。
+> - **やったこと**: 甘い v1 ルーブリックの偽合格（4/4）→ 厳格 v2 ルーブリックでの欠陥検知（0/4 PASS / 4 FAIL）→ エージェント v2 改善による本物の **4/4 ALL PASS** までを一気通貫で体験しました。
 > - **学んだこと**: ドメイン知識に則って「理想の出力」を Yes/No チェック項目へ言語化し、評価基準そのものを磨いてからエージェントを改善する EDD の核心を掴みました。
 > - **では次は…**: プロンプトとツールを改善して 4/4 合格を達成できました！**Part 4 では「どの Gemini モデルを本番採用すべきか？」を、固定 Judge を使った実測データ（品質 × 速度 × コスト）で比較・判断**してみましょう！
 

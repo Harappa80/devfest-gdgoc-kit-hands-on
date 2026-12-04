@@ -96,7 +96,7 @@ nav:
   - "Part 1: adk web で観察": part1.md
   - "Part 2: Trajectory 評価": part2.md
   - "Part 3: 出力評価 & 改善": part3.md
-  - "Part 4: モデル比較（本編ゴール）": part4.md
+  - "Part 4: モデル比較": part4.md
   - "Part 5: 発展編 & 参考リンク": part5.md
 """
 
@@ -251,7 +251,7 @@ def _split_readme(raw: str) -> dict[str, str]:
         elif title.startswith("Part 3"):
             pages["part3.md"] = "# Part 3: 出力評価 & ルーブリック改善 → 4/4 ALL PASS\n\n" + re.sub(r"^## .*?\n+", "", content, count=1)
         elif title.startswith("Part 4"):
-            pages["part4.md"] = "# Part 4: モデル移行比較（旧 → 新）【本編ゴール】\n\n" + re.sub(r"^## .*?\n+", "", content, count=1)
+            pages["part4.md"] = "# Part 4: モデル移行比較\n\n" + re.sub(r"^## .*?\n+", "", content, count=1)
         elif title.startswith("Part 5"):
             pages["part5.md"] = "# Part 5（発展編）: CI/CD 回帰ゲート & ADK 最新機能\n\n" + re.sub(r"^## .*?\n+", "", content, count=1)
         elif title.startswith("参考リンク"):

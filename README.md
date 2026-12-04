@@ -13,7 +13,7 @@
 | [Part 1: 自律型リテールコンシェルジュを `adk web` で観察する](#part-1-自律型リテールコンシェルジュを-adk-web-で観察する) | 曖昧依頼・在庫切れ交換・プロンプトインジェクションを `Traces` で観察 |
 | [Part 2: Trajectory 評価 — エージェントの「過程」を監査する](#part-2-trajectory-評価--エージェントの過程を監査する) | `*.evalset.json`・`IN_ORDER` 軌跡一致・`rubric_based_tool_use_quality_v1` |
 | [Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS](#part-3-出力評価--ルーブリック作成改善--44-all-pass) | 甘い v1 偽合格 → **ルーブリック書き換え** → 厳格 v2 答え合わせ → 改善 |
-| [Part 4: モデル採用判断のためのデータ駆動比較（品質 × 効率）](#part-4-モデル採用判断のためのデータ駆動比較品質--効率) | **【本編ゴール】** 固定 Judge × 2 モデル比較＋`--auto-latest` 自動比較＋実測採用マトリクス |
+| [Part 4: モデル採用判断のためのデータ駆動比較（品質 × 効率）](#part-4-モデル採用判断のためのデータ駆動比較品質--効率) | 固定 Judge × 2 モデル比較＋`--auto-latest` 自動比較＋実測採用マトリクス |
 | [Part 5（発展編）: `pytest` CI/CD 回帰ゲート & ADK 2.15.1 最新機能](#part-5発展編-pytest-cicd-回帰ゲート--adk-2151-最新機能) | **【時間が余った方向け】** `AgentEvaluator` CI ゲート、`pass@k`/`pass^k`、Dynamic User Simulator、`adk optimize`（GEPA）、Gemini Decision 1 |
 
 ---

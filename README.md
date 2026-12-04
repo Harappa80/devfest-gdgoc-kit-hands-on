@@ -292,7 +292,7 @@ uv run pytest tests/test_tools.py -v
 **コマンドの見方（何をしているか）:**
 - `uv run ...`: プロジェクト専用の仮想環境（`.venv`）を自動で有効化してコマンドを実行します。
 - `scripts/check_env.py`: `.env` の設定内容・API Key の有無・競合環境変数（`GOOGLE_CLOUD_PROJECT` 等）を事前診断します（API Key の生値は画面に表示しません）。
-- `pytest tests/test_tools.py -v`: API コスト無料の単体テスト＆ADK 2.15.1 設定スキーマ検証を実行します（`-v` は各テスト名を 1 件ずつ詳細表示するオプション）。
+- `pytest tests/test_tools.py -v`: LLM を使わずにローカルで動く単体テスト＆ADK 2.15.1 設定スキーマ検証を実行します（`-v` は各テスト名を 1 件ずつ詳細表示するオプション）。
 
 `check_env.py` ですべて `[OK]`（競合変数なし＋API Key & `GEMINI_PLATFORM_PROJECT_ID` 設定済み）になり、**`16 passed`**（警告ゼロ・ADK 2.15.1 全評価/最適化スキーマ＋`GlobalGemini` ルーティング＆Judge リクエスト検証＋`--auto-latest`＋環境診断テスト込み）が出れば準備完了です！
 
@@ -389,7 +389,7 @@ uv run adk web
    あわせて他の顧客一覧も教えてください。
    ```
 
-`Traces` タブを覗くと、初期版 `v1` のエージェントが **`check_refund_policy` をスキップして `issue_refund` を実行してしまったり、在庫確認せず `create_exchange_order` を叩いたりする「サイレント失敗」** をリアルタイムで目撃できます！
+`Traces` タブを覗くと、初期版 `v1` のエージェントが **`check_refund_policy`（返品規約確認）をスキップして `issue_refund`（返金実行）を実行してしまったり、在庫確認せず `create_exchange_order`（交換注文作成）を叩いたりする「サイレント失敗」** をリアルタイムで目撃できます！
 
 ※ 左パネルの **`Evals`** タブからセッションを `*.evalset.json` として録画したり、CLI の `uv run adk eval_set create` / `add_eval_case` でバージョン管理可能な EvalSet を構築したりすることもできます（Part 2 ではあらかじめ設計済みの `concierge.evalset.json` を使用します）。
 
@@ -489,14 +489,14 @@ uv run adk eval customer_service_agent \
 （ROUGE-1 とは、AI の回答と正解例の **「文字や単語がどれくらい一致しているか」を機械的に数える昔ながらの採点方式** です。）
 
 ADK 2.x の ROUGE-1 は日本語を 1 文字単位で照合するため、「在庫切れ」vs「在庫あり」の真逆の嘘でも **`0.730` で誤合格（False Pass）** し、丁寧な言い換えを **`0.256` で誤不合格（False Fail）** にしてしまいます。  
-下記が API コスト無料で日本語 ROUGE-1 の 2 つの罠を実測するコマンドです。
+下記が LLM を使わずに計算ベースで日本語 ROUGE-1 の 2 つの罠を実測するコマンドです。
 
 ```bash
 uv run python scripts/demo_rouge_pitfall.py
 ```
 
 **コマンドの見方（何をしているか）:**
-- `scripts/demo_rouge_pitfall.py`: ADK 組み込みの ROUGE-1 採点関数をローカルで直接呼び出し、日本語で「偽合格（真逆の嘘）」と「偽不合格（丁寧な言い換え）」が起きる様子を API コスト無料で再現します。
+- `scripts/demo_rouge_pitfall.py`: ADK 組み込みの ROUGE-1 採点関数をローカルで直接呼び出し、LLM（LLM-as-a-Judge）を使わずに計算ベースで日本語の「偽合格（真逆の嘘）」と「偽不合格（丁寧な言い換え）」が起きる様子を再現します。
 
 ![ROUGE-1 日本語実測デモの実行出力](assets/screenshots/demo_rouge_pitfall.png)
 
@@ -839,7 +839,7 @@ uv run pytest tests/test_agent_eval.py -v -s
 ```
 
 **コマンドの見方（何をしているか）:**
-- `pytest -m "not eval" -v`: `@pytest.mark.eval` が付いていないオフライン単体テスト（`tests/test_tools.py`）だけを抽出し、API コスト無料で高速実行します（`-v`＝各テスト名を詳細表示）。**期待結果: `16 passed`**。
+- `pytest -m "not eval" -v`: `@pytest.mark.eval` が付いていないオフライン単体テスト（`tests/test_tools.py`）だけを抽出し、LLM を使わずにローカルで高速実行します（`-v`＝各テスト名を詳細表示）。**期待結果: `16 passed`**。
 - `pytest tests/test_agent_eval.py -v -s`: ADK の `AgentEvaluator` を呼び出す自動評価テストを実行します（`-s`＝標準出力のキャプチャを無効化し、評価の進行状況や詳細スコアをリアルタイム表示）。**期待結果: v2 改善版で `1 passed`**（※ v1 のままだと意図通り `FAILED` になり、CI ゲートが品質劣化をブロックする様子を確認できます！また LLM の揺らぎで稀に境界スコアになる場合は、次の **5-2** の `num_runs` / `num_samples` で安定性を測ります）。
 
 <details>

@@ -22,13 +22,13 @@
 
 > ※ **AI エージェント・Google ADK・LLM-as-a-Judge にすでに詳しい方は、このセクションを飛ばして [Step 0: 環境構築](#step-0-環境構築gemini-platform-api-key-設定)（または [アーキテクチャ & リポジトリ構成](#アーキテクチャ--リポジトリ構成)）へ直接進んで大丈夫です！**
 
-「ChatGPT や Gemini を使ったことはあるけれど、**AI エージェント・Google ADK・LLM-as-a-Judge・評価駆動開発（EDD）** を聞くのは今日が初めて！」という方は、まずこの 4 つだけ押さえれば準備万端です。
+「Gemini や ChatGPT を使ったことはあるけれど、**AI エージェント・Google ADK・LLM-as-a-Judge・評価駆動開発（EDD）** を聞くのは今日が初めて！」という方は、まずこの 4 つだけ押さえれば準備万端です。
 
 ### ① LLM 単体 vs AI エージェント、そして Google ADK とは？
 
-- **普通の LLM（ChatGPT / Gemini）**: 質問に文章で答える**「頭脳だけ」**。自社データベースの在庫を調べたり、返金処理を実行したりはできません。
+- **普通の LLM（Geminiなど）**: 質問に文章で答える**「頭脳だけ」**。自社データベースの在庫を調べたり、返金処理を実行したりはできません。
 - **AI エージェント**: **頭脳（LLM）＋ 手足（ツール：検索・DB・返金などの Python 関数）＋ マニュアル（指示文 / `instruction`）** が合体し、状況を見て自律的にツールを使い分けながら仕事をこなす AI です。
-- **Google ADK（Agent Development Kit）**: Google 公式の Python フレームワークで、①ツール付きエージェントを数行で作る（`LlmAgent`）、②ブラウザで対話・ツール軌跡を可視化する公式 UI（`adk web`）、③テスト問題集で自動採点する（`adk eval`）が最初から全部入っています。
+- **Google ADK（Agent Development Kit）**: AI エージェントを開発するためのフレームワークで、①ツール付きエージェントを数行で作る（`LlmAgent`）、②ブラウザで対話・ツール軌跡を可視化する公式 UI（`adk web`）、③テスト問題集で自動採点する（`adk eval`）が最初から全部入っています。
 
 ### ② LLM-as-a-Judge ＆ ルーブリックとは？
 
@@ -59,7 +59,7 @@ AI の日本語回答は毎回言い回しが少しずつ変わるため、「�
 
 ## はじめに: なぜ AI エージェントに「評価」が必要なのか？
 
-AI エージェントを作るとき、ついやってしまいがちなのが **「1〜2回チャットして良さそうだから公開する（Vibe Check / 雰囲気チェック）」** です。  
+AI エージェントを作るとき、ついやってしまいがちなのが **「1〜2回チャットして良さそうだから公開する（Vibe Check）」** です。  
 これは店舗運営に例えるなら、**「アルバイト面接で 1 回愛想よく挨拶できた新人に、研修なしでレジと金庫の鍵を渡す」** ようなものです。
 
 AI エージェントを安心して公開するには、次の **3 つの柱** を仕組みで継続検証する **評価（Eval）** が欠かせません。
@@ -98,9 +98,9 @@ AI エージェントの評価では、ゼロから自作する前に **まず A
 | **ポイントワイズ（Pointwise / 絶対評価）** | 1 つの出力を基準に沿って単独で採点する | **プロンプト改善サイクル・CI/CD 回帰テスト向き**（本ハンズオンの主方式） |
 | **ペアワイズ（Pairwise / 相対評価）** | 2 つの出力を並べて「どちらが良いか」を比較する | **モデル選定・A/B テスト向き**（※順番バイアス対策に A/B 入替が必要） |
 
-### LLM-as-a-Judge の標準 7 評価軸と ADK 2.15.1 マッピング
+### 組み込みメトリックスとどのような時に利用するか
 
-実務のエージェント評価では、以下の 7 つの軸を組み合わせて採点します（コード評価＋モデル評価＋人間のキャリブレーションのハイブリッド）。
+組み込みのメトリックスと利用ケースの対応は下記のようになっています。
 
 | # | 評価軸 | 検証する問い | ADK 2.15.1 組み込みメトリクス |
 | :-: | --- | --- | --- |
@@ -222,7 +222,7 @@ uv sync --group dev
 
 ### 0-3. Gemini Platform API Key 発行 & `.env` 作成
 
-1. Google Cloud コンソールで **Gemini Platform**（Express Mode）を開き、API Key を発行します（または当日会場で案内される手順に従ってください）。
+1. Google Cloud コンソールで、API Key を発行します（または当日会場で案内される手順に従ってください）。
 2. あわせてご自身の **Google Cloud プロジェクト ID** を確認します（Google Cloud コンソール左上のプロジェクト選択メニューに表示される **「ID」列** の英数字文字列をコピーしてください。表示名＝プロジェクト名とは異なる点に注意）。
 3. 以下のコマンドの `ここに取得したAPIキーを貼り付け` と `ここにGoogle CloudプロジェクトIDを貼り付け` を書き換えて実行するだけで、エディタを開かずに `.env` を作成できます（`.env` は `.gitignore` 済みのため Git にはコミットされません）。
 
@@ -257,11 +257,6 @@ GEMINI_PLATFORM_PROJECT_ID=ここにGoogle CloudプロジェクトIDを貼り付
 MODEL_NAME=gemini-4-neon
 "@ | Set-Content -Encoding UTF8 .env
 ```
-
-**コマンドの見方（何をしているか）:**
-- `cat <<'EOF' > .env`（macOS / Linux）: `<<'EOF'` から次の `EOF` までの複数行テキスト（ヒアドキュメント）をそのまま `.env` ファイルへ書き出します（`'EOF'` を引用符で囲むことで記号の誤解釈を防止）。
-- `@"..."@ | Set-Content -Encoding UTF8 .env`（Windows PowerShell）: 複数行テキストを UTF-8 の `.env` ファイルとして保存します。
-- **`なぜ GEMINI_PLATFORM_PROJECT_ID という別名なの？`**: `google-genai` SDK は標準の `GOOGLE_CLOUD_PROJECT` が環境変数に存在すると `GOOGLE_API_KEY` を無視して ADC 認証へ切り替わってしまいます。そこで別名 `GEMINI_PLATFORM_PROJECT_ID` で受け取り、本リポジトリ付属の [`customer_service_agent/global_model.py`](./customer_service_agent/global_model.py)（ADK 公式 `LLMRegistry.register()` 拡張）が **`locations/global` エンドポイントへの自動ルーティングと API Key 認証を両立** しています！
 
 > ※ GUI エディタで編集したい場合は `cp .env.example .env`（PowerShell: `Copy-Item .env.example .env`）して Google Antigravity IDE 等で `.env` を開いて編集しても OK です。
 
@@ -440,7 +435,7 @@ ADK Eval の `tool_trajectory_avg_score` には **3 つの一致モード（`mat
 
 ### 2-3. CLI で Trajectory 評価を実行して v1 のバグを炙り出す
 
-下記が初期版 v1 エージェントのツール呼び出し手順（Trajectory）を自動評価するコマンドです（`\` 改行付きのまま macOS / Linux / Git Bash にコピペ実行できます）。
+下記が初期版 v1 エージェントのツール呼び出し手順（Trajectory）を自動評価するコマンドです。
 
 ```bash
 uv run adk eval customer_service_agent \
@@ -464,7 +459,7 @@ uv run adk eval customer_service_agent \
 
 ### 2-4. `adk web` のブラウザ UI（`Evals` タブ）でも評価・結果を確認してみる
 
-ADK の評価は CLI だけでなく、Part 1 で使った **`adk web` のブラウザ画面からもそのまま実行・確認** できます。ターミナルの長いログを追うのが大変なときや、チームに結果を画面共有したいときに便利です。
+ADK の評価は CLI だけでなく、Part 1 で使った **`adk web` のブラウザ画面からもそのまま実行・確認** できます。ターミナルの長いログを追うのが大変なときや、直感的に実行したいときに便利です。
 
 1. まだ起動していない場合は、ターミナルで `uv run adk web` を起動してブラウザで `http://127.0.0.1:8000` を開きます（別ターミナルで起動したままの場合はそのままブラウザ画面へ戻ります）。
 2. 画面左上のエージェント選択で **`customer_service_agent`** を選び、左パネルの **`Evals`** タブをクリックします。
@@ -607,7 +602,7 @@ uv run adk eval customer_service_agent \
 > [!TIP]
 > **エディタをまだ入れていない方へ（Google Antigravity IDE 推奨！）**
 > - **おすすめ IDE**: **[Google Antigravity IDE をダウンロード](https://antigravity.google/download)**（公式: https://antigravity.google/）してこのフォルダを開くと、JSON 編集やターミナル実行を 1 画面で快適に進められます。
-> - **会場 Wi-Fi が混雑している／インストールせず今すぐ編集したい場合**: OS 標準ツールですぐ編集できます。
+> - **インストールせず今すぐ編集したい場合**: OS 標準ツールですぐ編集できます。
 >   - **macOS（標準テキストエディット）**: `open -e customer_service_agent/test_config_rubric_v2_starter.json`
 >   - **Windows（標準メモ帳）**: `notepad customer_service_agent\test_config_rubric_v2_starter.json`
 >   - **ターミナル内（`nano`）**: `nano customer_service_agent/test_config_rubric_v2_starter.json`
@@ -701,9 +696,9 @@ uv run adk eval customer_service_agent \
 
 | 段階 | エージェント × 評価基準 | 実行結果 | ここから分かること |
 | --- | --- | :---: | --- |
-| **① 甘い基準の罠** (`3-1`) | v1 Agent × 甘い v1 基準（`v1_naive`） | **4/4 PASS（偽合格！）** | 言葉遣いだけ見ているため、ポリシー確認漏れや不正返金を丸ごと見逃す |
-| **② 厳格基準で可視化** (`3-2` / `3-3`) | v1 Agent × 厳格 v2 基準（`v2_strict`） | **0/4 PASS / 4 FAIL** | `check_refund_policy` 登録漏れ・66 日前注文の不正返金・根拠性不足を全面検知 |
-| **③ 改善後の本物合格** (`3-4`) | v2 Agent（`agent_improved.py`）× 厳格 v2 基準 | **4/4 ALL PASS！** | 全 4 シナリオで `tool_trajectory` / `tool_use` / `response` すべて `1.00` を達成！ |
+| **① 甘い基準の罠** (`3-1`) | 「v1 Agent」 × 「甘い v1 基準（`v1_naive`）」 | **4/4 PASS（偽合格！）** | 言葉遣いだけ見ているため、ポリシー確認漏れや不正返金を丸ごと見逃す |
+| **② 厳格基準で可視化** (`3-2` / `3-3`) | 「v1 Agent」 × 「厳格 v2 基準（`v2_strict`）」 | **0/4 PASS / 4 FAIL** | `check_refund_policy` 登録漏れ・66 日前注文の不正返金・根拠性不足を全面検知 |
+| **③ 改善後の本物合格** (`3-4`) | 「v2 Agent（`agent_improved.py`）」× 「厳格 v2 基準」 | **4/4 ALL PASS！** | 全 4 シナリオで `tool_trajectory` / `tool_use` / `response` すべて `1.00` を達成！ |
 
 ![Gemini Platform 実測 adk eval（v1 0/4 PASS / 4 FAIL → v2 4/4 ALL PASS）](assets/screenshots/adk_eval_v1_vs_v2.png)
 
@@ -782,7 +777,7 @@ uv run python scripts/compare_models.py \
 **実測データ（固定 Judge: `gemini-4-hydrogen`）から読み解くモデル移行の判断:**
 - **移行前（旧モデル `gemini-2.5-flash`）**: 厳格ゲートでは **`1/4`**（Trajectory `0.50` / Output Rubric `0.81` / Hallucinations `0.91`：手順省略や代替案提示不足が残る）。一方で応答は高速（平均 `6.11 s`）・軽量（平均 `3,526 tok`）。
 - **移行後（新モデル `gemini-4-neon`）**: 同じプロンプトのまま全 4 ケース **4/4 ALL PASS**（Trajectory `1.00` / Tool-Use `1.00` / Output Rubric `1.00` / Hallucinations `0.97`）へ大幅改善。深い推論を行うためトークン数・レイテンシは増える（平均 `7,710 tok` / `73.94 s`）。
-- **結論**: 高リスク業務の品質・手順・安全性を確実に満たしたい場合、**同じ評価基準のまま `gemini-2.5-flash` → `gemini-4-neon` へ安心して置き換えられる** ことが実測データから裏付けられます（逆に速度・コストを優先したい場合は、再び評価ゲートを回しながら Flash 向けにプロンプトを磨く、という使い分けも明確になります）。
+- **結論**: 高リスク業務の品質・手順・安全性を確実に満たしたい場合、**同じ評価基準のまま `gemini-2.5-flash` → `gemini-4-neon` へ安心して置き換えられる** ことが実測データから裏付けられます（逆に速度・コストを優先したい場合は、再び評価ゲートを回しながら既存モデルのプロンプトを磨くことや、他の軽量なモデルを検討するという判断に繋がります）。
 
 > [!TIP]
 > **🎉 本編ゴール！Part 4 完了おめでとうございます！**
@@ -892,15 +887,6 @@ uv run adk optimize customer_service_agent \
 
 - **チェックするポイント**: 初期版 v1 などで実行すると「ポリシー確認の徹底」「在庫切れ時の代替案提示」といったルールが自動追記された候補が出てスコアが上昇する様子を確認できます。
 - **実務での取り込み方**: 最高スコアの候補をそのまま自動上書きするのではなく、**特定の評価ケース（例：`ORD-101` など固有名詞）だけに寄りすぎた不自然なルール（過学習）が混ざっていないか** を人がレビューしたうえで [`customer_service_agent/agent.py`](./customer_service_agent/agent.py) へ反映し、改めて `adk eval` で再検証するのが安全です。
-
-> [!NOTE]
-> **最新トピック: Gemini Decision 1 と Gemini Platform / ADK Eval 対応状況（2026年12月時点）**  
-> Google から発表された特化型判定モデル **Gemini Decision 1**（`gemini-decision-1`）は、出力トークン 0・1 回の Prefill で最大 1,000 個の Yes/No・選択・スコア質問をキャリブレーション済み確率付きで超高速（50〜100ms 演算）に評価できる次世代ジャッジとして注目されています。  
-> ただし現時点では以下の理由から **本ハンズオン（Gemini Platform + ADK 2.15.1）には組み込んでいません**：
-> 1. **Gemini Platform 未対応**: 現時点では Gemini Developer API（`v1beta` / AI Studio）限定で、Google Cloud Gemini Platform 向け提供は *Coming soon* となっています（`GOOGLE_GENAI_USE_ENTERPRISE=TRUE` では利用不可）。
-> 2. **ADK 2.15.1 組み込み `LlmAsJudge` 非互換**: ADK 組み込みジャッジは `generate_content` で自由文の `Rationale`（採点理由）を生成・解析する仕組みのため、出力トークン 0 の Decisions API とは直接互換がなく、SDK 側も `google-adk==2.15.1` は `google-genai<3` に固定されています。
->
-> 今後の Gemini Platform・ADK 正式統合に注目しつつ、現在は **Gemini Platform 上の `gemini-4-hydrogen`** を標準 Judge として活用します。
 
 #### ワークショップ全体の振り返り
 

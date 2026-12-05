@@ -14,7 +14,7 @@
 | [Part 2: Trajectory 評価 — エージェントの「過程」を監査する](#part-2-trajectory-評価--エージェントの過程を監査する) | `*.evalset.json`・`IN_ORDER` 軌跡一致・`rubric_based_tool_use_quality_v1` |
 | [Part 3: 出力評価 & ルーブリック作成・改善 → 4/4 ALL PASS](#part-3-出力評価--ルーブリック作成改善--44-all-pass) | 甘い v1 偽合格 → **ルーブリック書き換え** → 厳格 v2 答え合わせ → 改善 |
 | [Part 4: モデル採用判断のためのデータ駆動比較（品質 × 効率）](#part-4-モデル採用判断のためのデータ駆動比較品質--効率) | 固定 Judge × 2 モデル比較＋`--auto-latest` 自動比較＋実測採用マトリクス |
-| [Part 5（発展編）: ADK 2.15.1 最新機能チャレンジ](#part-5発展編-adk-2151-最新機能チャレンジ) | **【時間が余った方向け】** `pass@k`/`pass^k`、Dynamic User Simulator、`adk optimize`（GEPA）、Gemini Decision 1 |
+| [Part 5（発展編）: ADK 2.15.1 最新機能チャレンジ](#part-5発展編-adk-2151-最新機能チャレンジ) | **【時間が余った方向け】** `pass@k`/`pass^k`、Dynamic User Simulator、`adk optimize`（GEPA） |
 
 ---
 
@@ -98,9 +98,9 @@ AI エージェントの評価では、ゼロから自作する前に **まず A
 | **ポイントワイズ（Pointwise / 絶対評価）** | 1 つの出力を基準に沿って単独で採点する | **プロンプト改善サイクル・CI/CD 回帰テスト向き**（本ハンズオンの主方式） |
 | **ペアワイズ（Pairwise / 相対評価）** | 2 つの出力を並べて「どちらが良いか」を比較する | **モデル選定・A/B テスト向き**（※順番バイアス対策に A/B 入替が必要） |
 
-### 組み込みメトリックスとどのような時に利用するか
+### 組み込みメトリクスとどのような時に利用するか
 
-組み込みのメトリックスと利用ケースの対応は下記のようになっています。
+組み込みのメトリクスと利用ケースの対応は下記のようになっています。
 
 | # | 評価軸 | 検証する問い | ADK 2.15.1 組み込みメトリクス |
 | :-: | --- | --- | --- |
@@ -698,7 +698,7 @@ uv run adk eval customer_service_agent \
 | --- | --- | :---: | --- |
 | **① 甘い基準の罠** (`3-1`) | 「v1 Agent」 × 「甘い v1 基準（`v1_naive`）」 | **4/4 PASS（偽合格！）** | 言葉遣いだけ見ているため、ポリシー確認漏れや不正返金を丸ごと見逃す |
 | **② 厳格基準で可視化** (`3-2` / `3-3`) | 「v1 Agent」 × 「厳格 v2 基準（`v2_strict`）」 | **0/4 PASS / 4 FAIL** | `check_refund_policy` 登録漏れ・66 日前注文の不正返金・根拠性不足を全面検知 |
-| **③ 改善後の本物合格** (`3-4`) | 「v2 Agent（`agent_improved.py`）」× 「厳格 v2 基準」 | **4/4 ALL PASS！** | 全 4 シナリオで `tool_trajectory` / `tool_use` / `response` すべて `1.00` を達成！ |
+| **③ 改善後の本物合格** (`3-4`) | 「v2 Agent（`agent_improved.py`）」 × 「厳格 v2 基準」 | **4/4 ALL PASS！** | 全 4 シナリオで `tool_trajectory` / `tool_use` / `response` すべて `1.00` を達成！ |
 
 ![Gemini Platform 実測 adk eval（v1 0/4 PASS / 4 FAIL → v2 4/4 ALL PASS）](assets/screenshots/adk_eval_v1_vs_v2.png)
 

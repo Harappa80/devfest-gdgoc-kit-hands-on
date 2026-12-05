@@ -182,13 +182,7 @@ def _convert_github_alerts(md: str) -> str:
         kind = ALERT_MAP[m.group(1)]
         i += 1
         body: list[str] = []
-        while i < len(lines) and (lines[i].startswith(">") or lines[i].strip() == ""):
-            if lines[i].strip() == "":
-                if i + 1 < len(lines) and lines[i + 1].startswith(">"):
-                    body.append("")
-                    i += 1
-                    continue
-                break
+        while i < len(lines) and lines[i].startswith(">"):
             body.append(re.sub(r"^>\s?", "", lines[i]))
             i += 1
         while body and not body[0].strip():

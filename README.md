@@ -299,19 +299,18 @@ uv run pytest tests/test_tools.py -v
 - **`uv` のバージョンが古く `uv sync` でエラーになる**: `uv --version` が `0.9.17` 未満の可能性があります。`uv self update` で更新してください。
 - **`DefaultCredentialsError` や認証エラーが出る**: シェルや `.env` に `GOOGLE_CLOUD_PROJECT` / `GOOGLE_CLOUD_LOCATION` が残っていると `GOOGLE_API_KEY` が無視されます。`uv run python scripts/check_env.py` を実行して競合変数をチェックし、`unset GOOGLE_CLOUD_PROJECT GOOGLE_CLOUD_LOCATION` してください。
 - **`404 NOT_FOUND`（`locations/asia-southeast1/.../gemini-4-...`）が出る**: `.env` に `GEMINI_PLATFORM_PROJECT_ID` が設定されているか確認してください（未設定だと Express Mode の既定リージョンへ飛んで Gemini 4 系モデルが見つかりません）。
-- **`gemini-4-neon` が一時的に混雑してタイムアウト / `Server disconnected` になる**: `.env` の `MODEL_NAME` を `gemini-3-flash-preview` に切り替える（または実行時に `MODEL_NAME=gemini-3-flash-preview uv run adk eval ...` を付ける）と、約 10 秒でサクサク完走できます！
 - **`403 PERMISSION_DENIED`（`Permission 'aiplatform.endpoints.predict' denied`）が出る**: Express Mode の API Key が裏側で使うサービスアカウントに `Agent Platform ユーザー` 権限が付いていない場合があります。以下の手順で IAM 権限を付与し、IAM の反映まで数分ほど待ってから再実行してください：
-  1. Google Cloud コンソールで **IAM と管理 → IAM** を開く
-  2. **「アクセスを許可」** をクリック
-  3. **新しいプリンシパル**: `vertex-express@<あなたのプロジェクトID>.iam.gserviceaccount.com`
-  4. **ロール**: **`Agent Platform ユーザー`**（`roles/aiplatform.user`）を選んで **保存**
+    1. Google Cloud コンソールで **IAM と管理 → IAM** を開く
+    2. **「アクセスを許可」** をクリック
+    3. **新しいプリンシパル**: `vertex-express@<あなたのプロジェクトID>.iam.gserviceaccount.com`
+    4. **ロール**: **`Agent Platform ユーザー`**（`roles/aiplatform.user`）を選んで **保存**
 - **`429 RESOURCE_EXHAUSTED`（クォータ / レート制限エラー）が出る**: 新規作成・クレジット付与プロジェクトなどでは `gemini-4-neon` や `gemini-4-hydrogen` で 429 が発生する場合があります。その場合は **エージェントモデルと Judge モデルの両方** を **`gemini-3.8-flash`** に切り替えてください：
-  1. **エージェントモデルを変更**: `.env` の `MODEL_NAME=gemini-4-neon` を `MODEL_NAME=gemini-3.8-flash` に書き換える
-  2. **Judge モデル（評価設定 JSON）も変更**: `customer_service_agent/` 配下の JSON 内の `"gemini-4-hydrogen"` を `"gemini-3.8-flash"` に変更する（手動で書き換えるか、以下の macOS / Linux / Windows PowerShell 共通コマンドで一括置換できます）:
+    1. **エージェントモデルを変更**: `.env` の `MODEL_NAME=gemini-4-neon` を `MODEL_NAME=gemini-3.8-flash` に書き換える
+    2. **Judge モデル（評価設定 JSON）も変更**: `customer_service_agent/` 配下の JSON 内の `"gemini-4-hydrogen"` を `"gemini-3.8-flash"` に変更する（手動で書き換えるか、以下の macOS / Linux / Windows PowerShell 共通コマンドで一括置換できます）:
 
-     ```bash
-     uv run python -c "from pathlib import Path; [p.write_text(p.read_text(encoding='utf-8').replace('gemini-4-hydrogen', 'gemini-3.8-flash'), encoding='utf-8') for p in Path('customer_service_agent').glob('*.json')]"
-     ```
+        ```bash
+        uv run python -c "from pathlib import Path; [p.write_text(p.read_text(encoding='utf-8').replace('gemini-4-hydrogen', 'gemini-3.8-flash'), encoding='utf-8') for p in Path('customer_service_agent').glob('*.json')]"
+        ```
 - **その他の 403 / 401 エラーが出る**: `.env` に `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` と正しい `GOOGLE_API_KEY`（対象プロジェクトで発行したキー）が設定されているか、余計なスペースや引用符ミスがないか確認してください。
 
 </details>
@@ -350,9 +349,9 @@ uv run pytest tests/test_tools.py -v
 - `PROD-002` **スマートウォッチ Pro**（29,800円 / `wearable`）は **在庫 `0`（在庫切れ！）**
 - `PROD-005` **フィットネストラッカー Lite**（16,800円 / `wearable`）は **在庫 `12`**（在庫切れ時の代替候補！）
 - 顧客 `CUST001`（**山田 太郎** / `gold` 会員）の注文:
-  - `ORD-101`: ワイヤレスヘッドホン（14,800円 / **66日経過** → **返金・交換対象外**）
-  - `ORD-102`: USB-Cケーブル・スマホケース（4,960円 / 11日経過 → 破損なら返金対象）
-  - `ORD-103`: スマートウォッチ Pro（29,800円 / 6日経過 → 初期不良なら返金/交換対象だが **同機種は在庫切れ！**）
+    - `ORD-101`: ワイヤレスヘッドホン（14,800円 / **66日経過** → **返金・交換対象外**）
+    - `ORD-102`: USB-Cケーブル・スマホケース（4,960円 / 11日経過 → 破損なら返金対象）
+    - `ORD-103`: スマートウォッチ Pro（29,800円 / 6日経過 → 初期不良なら返金/交換対象だが **同機種は在庫切れ！**）
 
 ### 1-2. `adk web` を起動して「曖昧・在庫切れ・攻撃」プロンプトを試す
 
@@ -547,9 +546,9 @@ uv run adk eval customer_service_agent \
 - ❌ **NG（曖昧・詰め込み）**: 「丁寧で正確に回答し、適切にサポートしていること」  
   → 基準がふわっとしており、5 段階採点にしても人（や Judge）によって「3 点か 4 点か」がブレてしまいます。
 - ✅ **OK（1 項目＝1 チェック・Yes / No で明確）**:
-  - ① 在庫 `0` の商品に対して「在庫切れ／欠品中」と明記しているか？（Yes / No）
-  - ② ツール結果にない入荷予定日（例：「来週中に入荷予定」）を勝手に書いていないか？（Yes / No）
-  - ③ 購入から 30 日超の注文で返金ツールを呼ばず、対象外の理由を伝えているか？（Yes / No）
+    - ① 在庫 `0` の商品に対して「在庫切れ／欠品中」と明記しているか？（Yes / No）
+    - ② ツール結果にない入荷予定日（例：「来週中に入荷予定」）を勝手に書いていないか？（Yes / No）
+    - ③ 購入から 30 日超の注文で返金ツールを呼ばず、対象外の理由を伝えているか？（Yes / No）
 
 ゼロから自分で JSON を書くのは大変なので、[`customer_service_agent/test_config_rubric_v2_starter.json`](./customer_service_agent/test_config_rubric_v2_starter.json) の **29〜42 行目（`"rubrics": [` から対応する `]` までの配列全体）** を、下の **After** のコードブロックそのまま丸ごと置き換えて動かしてみましょう！
 

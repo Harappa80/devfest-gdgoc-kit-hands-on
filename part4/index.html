@@ -1,0 +1,694 @@
+
+
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="ADK Evalで学ぶ、AIエージェントの評価と改善">
+      
+      
+      
+        <link rel="canonical" href="https://harappa80.github.io/devfest-gdgoc-kit-hands-on/part4/">
+      
+      
+      
+      
+        <link rel="prev" href="../part3/">
+      
+      
+        <link rel="next" href="../part5/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Part 4: モデル比較 - DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        コンテンツにスキップ
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="./.." title="DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン" class="md-header__button md-logo" aria-label="DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">ナビゲーション</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Part 4: モデル比較
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="blue"  aria-label="ダークモードに切替"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切替" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="light-blue"  aria-label="ライトモードに切替"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切替" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">検索</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="検索">
+  <button type="button" class="md-search__button">
+    検索
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/Harappa80/devfest-gdgoc-kit-hands-on" title="リポジトリへ" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Harappa80/devfest-gdgoc-kit-hands-on
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン" class="md-nav__button md-logo" aria-label="DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    DevFest 2026 @金沢工業大学 — ADK Eval ハンズオン
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Harappa80/devfest-gdgoc-kit-hands-on" title="リポジトリへ" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Harappa80/devfest-gdgoc-kit-hands-on
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  はじめに・基礎ガイド
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../step0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Step 0: 環境構築
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Part 1: adk web で観察
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Part 2: Trajectory 評価
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Part 3: 出力評価 & 改善
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Part 4: モデル比較
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Part 4: モデル比較
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#4-1-同じ-evalset固定-judge-で旧モデル--新モデルを比較実行する" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4-1. 同じ EvalSet・固定 Judge で旧モデル → 新モデルを比較実行する
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-2---auto-latest-で-1-コマンド比較マトリクスを生成する" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4-2. <code>--auto-latest</code> で 1 コマンド比較マトリクスを生成する
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Part 5: 発展編 & 参考リンク
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="part-4-モデル移行比較">Part 4: モデル移行比較<a class="headerlink" href="#part-4-モデル移行比較" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>このパートでやること ／ なぜ必要か</strong></p>
+<ul>
+<li><strong>これからやること</strong>: 同じ評価セット・固定 Judge（<code>gemini-4-hydrogen</code>）のまま、エージェント側モデルを <strong>旧モデル（<code>gemini-2.5-flash</code>）→ 新モデル（<code>gemini-4-neon</code>）</strong> へ置き換えるシミュレーションを行い、<code>compare_models.py</code> で品質・効率の変化を可視化します。</li>
+<li><strong>なぜ必要か</strong>: 本番運用中のモデルを新世代へアップグレードするとき、「本当に品質が上がり、安全性・コスト・速度の面で置き換えて大丈夫か？」を勘ではなく <strong>実測データ</strong> で検証し、生成と採点官を分離した公正な判断をチームへ共有するためです。</li>
+</ul>
+</blockquote>
+<p>実務では「プロンプトを直して終わり」ではなく、<strong>「既存の旧モデルを新しいモデルへ安心して置き換えられるか？（精度・安全性 × レイテンシ（応答時間）× トークン（AI が扱う文字・単語の塊＝API 料金の単位））」</strong> をデータで意思決定する必要があります。</p>
+<p>ADK 2.15.1 では、すべての <code>adk eval</code> 実行時に次の <strong>4 つの効率メトリクスが設定不要で自動計測・自動出力</strong> されます：</p>
+<ul>
+<li><code>token_usage_v1</code>（入力/出力トークン数＝API 料金の基準）</li>
+<li><code>invocation_duration_v1</code>（レイテンシ＝応答時間：合計・モデル推論・ツール実行・フレームワーク時間の内訳）</li>
+<li><code>tool_call_count_v1</code>（ツール呼び出し回数）</li>
+<li><code>inference_call_count_v1</code>（LLM 推論回数）</li>
+</ul>
+<h3 id="4-1-同じ-evalset固定-judge-で旧モデル--新モデルを比較実行する">4-1. 同じ EvalSet・固定 Judge で旧モデル → 新モデルを比較実行する<a class="headerlink" href="#4-1-同じ-evalset固定-judge-で旧モデル--新モデルを比較実行する" title="Permanent link">&para;</a></h3>
+<p><code>test_config_rubric_v2_strict.json</code> 内の <code>judge_model</code> は <strong><code>gemini-4-hydrogen</code> に固定</strong> したまま、エージェント側（生成）モデル <code>MODEL_NAME</code> を <strong>移行前の旧モデル（<code>gemini-2.5-flash</code>）</strong> から <strong>移行後の新モデル（<code>gemini-4-neon</code>）</strong> へ切り替えて順に実行し、置き換えシミュレーションを行います。<br />
+<strong>生成モデル（<code>gemini-2.5-flash</code> / <code>gemini-4-neon</code>）と採点官 Judge（<code>gemini-4-hydrogen</code>）を完全に分離</strong>することで、<strong>Self-Preference Bias（自己優遇バイアス：<a href="https://arxiv.org/abs/2404.13076">Panickssery et al., NeurIPS 2024</a>）</strong> を排除した公正な比較ができます！<br />
+下記が固定 Judge（<code>gemini-4-hydrogen</code>）のまま、旧モデルから新モデルへの移行前後を順に比較評価するコマンドです。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 移行前（旧モデル）: gemini-2.5-flash</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">MODEL_NAME</span><span class="o">=</span>gemini-2.5-flash<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>adk<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>customer_service_agent<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>customer_service_agent/concierge.evalset.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--config_file_path<span class="o">=</span>customer_service_agent/test_config_rubric_v2_strict.json
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># 移行後（新モデル）: gemini-4-neon</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">MODEL_NAME</span><span class="o">=</span>gemini-4-neon<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>adk<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>customer_service_agent<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>customer_service_agent/concierge.evalset.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--config_file_path<span class="o">=</span>customer_service_agent/test_config_rubric_v2_strict.json
+</code></pre></div>
+<p><strong>コマンドの見方（何をしているか）:</strong></p>
+<ul>
+<li>先頭の <code>MODEL_NAME=...</code>: <code>.env</code> ファイルを書き換えずに、<strong>この 1 回のコマンド実行中だけ</strong>エージェント生成モデルを一時的に上書きします（Judge モデルは設定 JSON 側の <code>gemini-4-hydrogen</code> で固定されたまま）。</li>
+<li>実行が終わるたびに、各スコア・トークン数・レイテンシの実測 JSON が <code>customer_service_agent/.adk/eval_history/</code> へ自動保存されます。</li>
+</ul>
+<div class="admonition tip">
+<p>下記が Windows PowerShell でモデルを一時切替して評価するコマンドです（最後に <code>Remove-Item</code> で元の <code>.env</code> のモデル設定へ戻します）。
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$env:MODEL_NAME</span><span class="p">=</span><span class="s2">"gemini-2.5-flash"</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">uv</span> <span class="n">run</span> <span class="n">adk</span> <span class="n">eval</span> <span class="n">customer_service_agent</span> <span class="p">`</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  <span class="n">customer_service_agent</span><span class="p">/</span><span class="n">concierge</span><span class="p">.</span><span class="n">evalset</span><span class="p">.</span><span class="n">json</span> <span class="p">`</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  <span class="p">-</span><span class="n">-config_file_path</span><span class="p">=</span><span class="n">customer_service_agent</span><span class="p">/</span><span class="n">test_config_rubric_v2_strict</span><span class="p">.</span><span class="n">json</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c"># 終わったら元のモデル設定（gemini-4-neon）に戻す</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">Remove-Item</span> <span class="n">Env</span><span class="p">:</span><span class="n">MODEL_NAME</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+</code></pre></div></p>
+</div>
+<h3 id="4-2---auto-latest-で-1-コマンド比較マトリクスを生成する">4-2. <code>--auto-latest</code> で 1 コマンド比較マトリクスを生成する<a class="headerlink" href="#4-2---auto-latest-で-1-コマンド比較マトリクスを生成する" title="Permanent link">&para;</a></h3>
+<p>2 モデルの評価が終わったら、直近 2 件の履歴 JSON を自動集計して移行前後の比較表を出します。<br />
+下記が直近 2 回の評価結果を自動で読み取り、旧モデルと新モデルの品質・速度・コストを横並び比較するコマンドです。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/compare_models.py<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--auto-latest<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--labels<span class="w"> </span>gemini-2.5-flash<span class="w"> </span>gemini-4-neon
+</code></pre></div>
+<p><strong>コマンドの見方（何をしているか）:</strong></p>
+<ul>
+<li><code>--auto-latest</code>: <code>.adk/eval_history/</code> に保存された評価結果 JSON（<code>*.evalset_result.json</code>）から直近 2 件（古い方＝移行前、新しい方＝移行後）を自動検出して集計します。</li>
+<li><code>--labels &lt;A&gt; &lt;B&gt;</code>: 出力テーブルの 1・2 列目に表示するモデル見出し名を指定します。</li>
+</ul>
+<p><img alt="実測 ADK 2.15.1 モデル採用判断マトリクス（--auto-latest）" src="../assets/screenshots/compare_models_demo.png" /></p>
+<p><strong>実測データ（固定 Judge: <code>gemini-4-hydrogen</code>）から読み解くモデル移行の判断:</strong></p>
+<ul>
+<li><strong>移行前（旧モデル <code>gemini-2.5-flash</code>）</strong>: 厳格ゲートでは <strong><code>1/4</code></strong>（Trajectory <code>0.50</code> / Output Rubric <code>0.81</code> / Hallucinations <code>0.91</code>：手順省略や代替案提示不足が残る）。一方で応答は高速（平均 <code>6.11 s</code>）・軽量（平均 <code>3,526 tok</code>）。</li>
+<li><strong>移行後（新モデル <code>gemini-4-neon</code>）</strong>: 同じプロンプトのまま全 4 ケース <strong>4/4 ALL PASS</strong>（Trajectory <code>1.00</code> / Tool-Use <code>1.00</code> / Output Rubric <code>1.00</code> / Hallucinations <code>0.97</code>）へ大幅改善。深い推論を行うためトークン数・レイテンシは増える（平均 <code>7,710 tok</code> / <code>73.94 s</code>）。</li>
+<li><strong>結論</strong>: 高リスク業務の品質・手順・安全性を確実に満たしたい場合、<strong>同じ評価基準のまま <code>gemini-2.5-flash</code> → <code>gemini-4-neon</code> へ安心して置き換えられる</strong> ことが実測データから裏付けられます（逆に速度・コストを優先したい場合は、再び評価ゲートを回しながら既存モデルのプロンプトを磨くことや、他の軽量なモデルを検討するという判断に繋がります）。</li>
+</ul>
+<div class="admonition tip">
+<p><strong>🎉 本編ゴール！Part 4 完了おめでとうございます！</strong></p>
+<ul>
+<li><strong>やったこと</strong>: 同じ評価セット・固定 Judge（<code>gemini-4-hydrogen</code>）のまま旧モデル（<code>gemini-2.5-flash</code>）→ 新モデル（<code>gemini-4-neon</code>）への置き換えシミュレーションを実行し、<code>compare_models.py --auto-latest</code> で品質 × 速度 × トークン数を横並び可視化しました。</li>
+<li><strong>学んだこと</strong>: 観察（Part 1）→ 手順評価（Part 2）→ ルーブリック＆エージェント改善（Part 3）→ データ駆動のモデル選定（Part 4）まで、AI エージェント評価駆動開発（EDD）の中核サイクルを一気通貫で体得しました！</li>
+<li><strong>時間が余った方・より学びたい方へ（Part 5：発展編）</strong>: ハンズオンの本編はここまでで一旦ゴールです！お疲れさまでした！ 🎉  時間が余った方や、さらに高度な評価手法を学びたい方は、このまま下の <strong>Part 5（発展編）</strong>（<code>pass@k</code>/<code>pass^k</code>、Dynamic User Simulator、<code>adk optimize</code>）にもぜひ挑戦してみてください！</li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="フッター" >
+        
+          
+          <a href="../part3/" class="md-footer__link md-footer__link--prev" aria-label="前: Part 3: 出力評価 &amp; 改善">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                前
+              </span>
+              <div class="md-ellipsis">
+                Part 3: 出力評価 & 改善
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../part5/" class="md-footer__link md-footer__link--next" aria-label="次: Part 5: 発展編 &amp; 参考リンク">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                次
+              </span>
+              <div class="md-ellipsis">
+                Part 5: 発展編 & 参考リンク
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.instant","navigation.top","navigation.footer","toc.integrate","toc.follow","search.highlight","content.code.copy"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"コピーしました","clipboard.copy":"クリップボードへコピー","clipboard.error":"Could not copy to clipboard","search.result.more.one":"このページ内にもう1件見つかりました","search.result.more.other":"このページ内にあと#件見つかりました","search.result.none":"何も見つかりませんでした","search.result.one":"1件見つかりました","search.result.other":"#件見つかりました","search.result.placeholder":"検索キーワードを入力してください","search.result.term.missing":"検索に含まれない","select.version":"バージョン切り替え"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

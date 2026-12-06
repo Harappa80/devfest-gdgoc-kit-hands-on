@@ -1,0 +1,19 @@
+.md-grid {
+  max-width: 72rem;
+}
+.md-header {
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #4285F4 0% 25%, #EA4335 25% 50%, #FBBC04 50% 75%, #34A853 75% 100%) 1;
+}
+.md-typeset h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.md-typeset img {
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+.md-typeset table:not([class]) th {
+  background: #f8fafc;
+  font-weight: 700;
+}

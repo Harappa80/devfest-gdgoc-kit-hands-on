@@ -151,16 +151,17 @@ def _ensure_blank_lines_before_lists(md: str) -> str:
 def _convert_details_to_admonitions(md: str) -> str:
     """Convert raw HTML <details><summary>...</summary>...</details> into Zensical ??? info blocks."""
     pattern = re.compile(
-        r"<details>\s*<summary>(.*?)</summary>(.*?)</details>",
+        r"<details(\s+open)?>\s*<summary>(.*?)</summary>(.*?)</details>",
         re.DOTALL,
     )
 
     def repl(m: re.Match[str]) -> str:
-        raw_title = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+        marker = "???+" if m.group(1) else "???"
+        raw_title = re.sub(r"<[^>]+>", "", m.group(2)).strip()
         title = raw_title.replace('"', '\\"')
-        body = _ensure_blank_lines_before_lists(m.group(2).strip())
+        body = _ensure_blank_lines_before_lists(m.group(3).strip())
         indented = "\n".join(f"    {ln}" if ln else "" for ln in body.splitlines())
-        return f'??? info "{title}"\n{indented}\n'
+        return f'{marker} info "{title}"\n{indented}\n'
 
     return pattern.sub(repl, md)
 

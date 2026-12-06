@@ -293,7 +293,7 @@ uv run pytest tests/test_tools.py -v
 
 ![オフライン単体テスト実行結果（16 passed）](assets/screenshots/pytest_offline_pass.png)
 
-<details>
+<details open>
 <summary>トラブルシューティング（うまく動かないとき）</summary>
 
 - **`uv` のバージョンが古く `uv sync` でエラーになる**: `uv --version` が `0.9.17` 未満の可能性があります。`uv self update` で更新してください。

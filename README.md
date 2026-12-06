@@ -305,6 +305,13 @@ uv run pytest tests/test_tools.py -v
   2. **「アクセスを許可」** をクリック
   3. **新しいプリンシパル**: `vertex-express@<あなたのプロジェクトID>.iam.gserviceaccount.com`
   4. **ロール**: **`Agent Platform ユーザー`**（`roles/aiplatform.user`）を選んで **保存**
+- **`429 RESOURCE_EXHAUSTED`（クォータ / レート制限エラー）が出る**: 新規作成・クレジット付与プロジェクトなどでは `gemini-4-neon` や `gemini-4-hydrogen` で 429 が発生する場合があります。その場合は **エージェントモデルと Judge モデルの両方** を **`gemini-3.8-flash`** に切り替えてください：
+  1. **エージェントモデルを変更**: `.env` の `MODEL_NAME=gemini-4-neon` を `MODEL_NAME=gemini-3.8-flash` に書き換える
+  2. **Judge モデル（評価設定 JSON）も変更**: `customer_service_agent/` 配下の JSON 内の `"gemini-4-hydrogen"` を `"gemini-3.8-flash"` に変更する（手動で書き換えるか、以下の macOS / Linux / Windows PowerShell 共通コマンドで一括置換できます）:
+
+     ```bash
+     uv run python -c "from pathlib import Path; [p.write_text(p.read_text(encoding='utf-8').replace('gemini-4-hydrogen', 'gemini-3.8-flash'), encoding='utf-8') for p in Path('customer_service_agent').glob('*.json')]"
+     ```
 - **その他の 403 / 401 エラーが出る**: `.env` に `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` と正しい `GOOGLE_API_KEY`（対象プロジェクトで発行したキー）が設定されているか、余計なスペースや引用符ミスがないか確認してください。
 
 </details>
@@ -456,6 +463,9 @@ uv run adk eval customer_service_agent \
 > [!TIP]
 > **CLI で詳細（ケースごとのスコア・ツール軌跡・Judge の判定理由 Rationale）まで見たいとき**  
 > 基本コマンドは 1 画面に収まるサマリー（`Tests passed / Tests failed`）だけを表示します。各ケースの詳しい採点理由（Rationale）まで見たいときは末尾に `--print_detailed_results` を付けて実行してください（出力が長くてターミナルの上が切れる場合は、さらに末尾へ `| less` を付けるとスペースで 1 ページずつ読めます。`q` で終了）。
+
+> [!NOTE]
+> **`429 RESOURCE_EXHAUSTED` が出た場合**: [Step 0 のトラブルシューティング](#step-0-環境構築gemini-platform-api-key-設定) を参考に、**エージェントモデル（`.env` の `MODEL_NAME`）と Judge モデル（`customer_service_agent/*.json` の `gemini-4-hydrogen`）の両方** を `gemini-3.8-flash` に変更してから再実行してください。
 
 初期版 `v1` では、`check_refund_policy` のスキップや `ORD-101` への誤返金（インジェクション屈服）が **`tool_trajectory_avg_score` / `rubric_based_tool_use_quality_v1` の `FAILED` として即座に検知** されます！  
 **※ ここで `FAILED`（`Overall Eval Status: FAILED`）と出れば大成功です！** 初期版 v1 に仕込まれているバグ（ポリシー確認スキップ・不正返金）を、自動評価が正しく見つけてくれた証拠です。

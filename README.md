@@ -302,7 +302,7 @@ uv run pytest tests/test_tools.py -v
 - **`gemini-4-neon` が一時的に混雑してタイムアウト / `Server disconnected` になる**: `.env` の `MODEL_NAME` を `gemini-3-flash-preview` に切り替える（または実行時に `MODEL_NAME=gemini-3-flash-preview uv run adk eval ...` を付ける）と、約 10 秒でサクサク完走できます！
 - **`403 PERMISSION_DENIED`（`Permission 'aiplatform.endpoints.predict' denied`）が出る**: Express Mode の API Key が裏側で使うサービスアカウントに `Vertex AI ユーザー` 権限が付いていない場合があります。以下の手順で IAM 権限を付与し、30 秒〜1 分ほど待ってから再実行してください：
   1. Google Cloud コンソールで **IAM と管理 → IAM** を開く
-  2. **「アクセス権を付与」** をクリック
+  2. **「アクセスを許可」** をクリック
   3. **新しいプリンシパル**: `vertex-express@<あなたのプロジェクトID>.iam.gserviceaccount.com`
   4. **ロール**: **`Vertex AI ユーザー`**（`roles/aiplatform.user`）を選んで **保存**
 - **その他の 403 / 401 エラーが出る**: `.env` に `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` と正しい `GOOGLE_API_KEY`（対象プロジェクトで発行したキー）が設定されているか、余計なスペースや引用符ミスがないか確認してください。
